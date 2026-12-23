@@ -2,14 +2,16 @@ name: QC Pipeline
 
 on:
   schedule:
-    # Run every 15 minutes
-    - cron: '*/15 * * * *'
-  workflow_dispatch: # Allow manual trigger
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
 
 jobs:
   pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        worker: [1, 2, 3]
 
     steps:
       - uses: actions/checkout@v4
@@ -27,11 +29,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run pipeline
+      - name: Run pipeline (worker ${{ matrix.worker }})
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          GRADE_BATCH: '8'
-          MAX_GRADE_ROUNDS: '20'
+          GRADE_BATCH: '12'
+          MAX_GRADE_ROUNDS: '30'
           MAX_FETCH_ROUNDS: '5'
         run: python pipeline.py --once
