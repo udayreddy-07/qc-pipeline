@@ -179,10 +179,6 @@ def grade_one(rec):
     P = _softmax(Xs @ _W["st_coef"].T + _W["st_intercept"])
     i = int(P.argmax())
     tier = TIERS[i]
-    if tier == "WHITE":
-        bio = (v.get("biography") or "") + " " + (v.get("full_name") or "") + " " + (v.get("category") or "")
-        if re.search(NICHE, bio, re.I):
-            tier = "YELLOW"
     return {"username": rec.get("username"), "tier": tier, "confidence": round(float(P[i]), 4),
             "probs": {t: round(float(P[j]), 4) for j, t in enumerate(TIERS)}, "n_images": n_img}
 
